@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Alt Insight — Macro, Private Markets, Real Assets, EM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@300;400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ── TOKENS ─────────────────────────────────────────── */
+:root {
+  --ink:      #07080C;
+  --midnight: #0D1220;
+  --steel:    #1A2438;
+  --pewter:   #273550;
+  --smoke:    #627090;
+  --mist:     #99AAC2;
+  --cream:    #E2DDD4;
+  --white:    #F4F0EA;
+
+  --gold:     #C8A44A;
+  --gold-dim: #86682A;
+  --gold-hi:  #EAC86A;
+  --jade:     #1BAD72;
+  --crimson:  #BE3728;
+  --azure:    #3587D0;
+  --violet:   #9469C4;
+  --em:       #1A9E8A;
+
+  --ff-d: 'Cormorant Garamond', Georgia, serif;
+  --ff-b: 'Libre Baskerville', Georgia, serif;
+  --ff-u: 'DM Sans', system-ui, sans-serif;
+  --ff-m: 'IBM Plex Mono', 'Courier New', monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── RESET ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--ff-u);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  cursor: default;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; border: none; background: none; }
+
+/* ── GRAIN OVERLAY ──────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+  opacity: 0.028;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* ── PAGE LOAD ANIMATIONS ───────────────────────────── */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+@keyframes slideIn  { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
+@keyframes tickScroll { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+@keyframes linegrow { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes blinkCursor { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.anim-up   { opacity:0; animation: fadeUp  0.7s var(--ease-out) forwards; }
+.anim-in   { opacity:0; animation: fadeIn  0.6s ease forwards; }
+.d1  { animation-delay: 0.05s; }
+.d2  { animation-delay: 0.15s; }
+.d3  { animation-delay: 0.25s; }
+.d4  { animation-delay: 0.38s; }
+.d5  { animation-delay: 0.52s; }
+.d6  { animation-delay: 0.68s; }
+.d7  { animation-delay: 0.84s; }
+.d8  { animation-delay: 1.00s; }
+
+/* ── TICKER ─────────────────────────────────────────── */
+.ticker-wrap {
+  background: var(--midnight);
+  border-bottom: 1px solid var(--steel);
+  overflow: hidden;
+  height: 34px;
+  display: flex;
+  align-items: center;
+}
+.ticker-inner {
+  display: flex;
+  white-space: nowrap;
+  animation: tickScroll 42s linear infinite;
+}
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 28px;
+  font-family: var(--ff-m);
+  font-size: 11px;
+  border-right: 1px solid var(--steel);
+}
+.ticker-name { color: var(--smoke); letter-spacing: 0.08em; }
+.ticker-val  { color: var(--cream); font-weight: 500; }
+.up   { color: var(--jade); }
+.down { color: var(--crimson); }
+.unch { color: var(--smoke); }
+
+/* ── NAV ─────────────────────────────────────────────── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background: rgba(7,8,12,0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--steel);
+}
+.nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  align-items: stretch;
+  height: 56px;
+  gap: 0;
+}
+.nav-wordmark {
+  display: flex;
+  align-items: center;
+  margin-right: 48px;
+  flex-shrink: 0;
+}
+.wm-the   { font-family:var(--ff-d); font-size:11px; font-weight:300; letter-spacing:0.4em; text-transform:uppercase; color:var(--smoke); display:block; line-height:1; margin-bottom:1px; }
+.wm-name  { font-family:var(--ff-d); font-size:22px; line-height:1; letter-spacing:-0.01em; }
+.wm-alt   { font-weight:700; color:var(--gold); }
+.wm-gap   { color:var(--mist); font-weight:300; }
+.wm-ins   { font-weight:300; color:var(--white); }
+
+.nav-links {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  flex: 1;
+}
+.nav-link {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--smoke);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.02em;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.nav-link:hover        { color: var(--cream); }
+.nav-link.active       { color: var(--white); border-bottom-color: var(--gold); }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+.nav-signin {
+  font-size: 12px;
+  color: var(--smoke);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: color 0.15s;
+}
+.nav-signin:hover { color: var(--cream); }
+.nav-cta {
+  font-family: var(--ff-u);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+.nav-cta:hover { background: var(--gold); color: var(--ink); }
+
+/* ── HERO ─────────────────────────────────────────────── */
+.hero {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 88px 40px 72px;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 80px;
+  align-items: start;
+  border-bottom: 1px solid var(--steel);
+}
+.hero-left {}
+.hero-kicker {
+  font-family: var(--ff-m);
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero-kicker::before {
+  content: '';
+  width: 20px;
+  height: 1px;
+  background: var(--gold);
+  display: block;
+}
+.hero-headline {
+  font-family: var(--ff-d);
+  font-size: clamp(52px, 5.5vw, 80px);
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin-bottom: 20px;
+}
+.hero-headline em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--mist);
+}
+.hero-deck {
+  font-family: var(--ff-b);
+  font-size: 16px;
+  color: var(--mist);
+  line-height: 1.85;
+  margin-bottom: 40px;
+  max-width: 560px;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.btn-primary {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 14px 32px;
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 2px;
+  transition: all 0.15s;
+  border: 1px solid var(--gold);
+}
+.btn-primary:hover { background: var(--gold-hi); border-color: var(--gold-hi); }
+.btn-ghost {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--smoke);
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.15s;
+}
+.btn-ghost:hover { color: var(--cream); }
+.btn-ghost::after { content:'→'; }
+
+/* Hero right — featured article */
+.hero-right {
+  padding-top: 8px;
+}
+.hero-right-label {
+  font-family: var(--ff-m);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--smoke);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--steel);
+}
+.hero-feature-card {
+  border: 1px solid var(--steel);
+  background: var(--midnight);
+  border-radius: 3px;
+  padding: 28px;
+  position: relative;
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+.hero-feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 3px 3px 0 0;
+}
+.hero-feature-card:hover { border-color: var(--pewter); }
+.badge {
+  display: inline-block;
+  font-family: var(--ff-m);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid;
+  border-radius: 2px;
+  margin-bottom: 16px;
+}
+.b-pe    { border-color:var(--gold);    color:var(--gold); }
+.b-vc    { border-color:var(--gold);    color:var(--gold); }
+.b-macro { border-color:var(--azure);   color:var(--azure); }
+.b-real  { border-color:var(--violet);  color:var(--violet); }
+.b-em    { border-color:var(--em);      color:var(--em); }
+
+.feat-title {
+  font-family: var(--ff-d);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.25;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.feat-deck {
+  font-family: var(--ff-b);
+  font-size: 13px;
+  color: var(--mist);
+  line-height: 1.75;
+  margin-bottom: 20px;
+}
+.feat-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--ff-m);
+  font-size: 10px;
+  color: var(--smoke);
+  border-top: 1px solid var(--steel);
+  padding-top: 16px;
+}
+.feat-meta-sep { color: var(--steel); }
+
+/* ── SECTION CHROME ──────────────────────────────────── */
+.section-chrome {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 0 28px;
+  border-bottom: 1px solid var(--steel);
+  margin-bottom: 32px;
+}
+.section-title {
+  font-family: var(--ff-m);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--smoke);
+  text-transform: uppercase;
+}
+.section-header-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--steel);
+}
+.section-more {
+  font-family: var(--ff-m);
+  font-size: 10px;
+  color: var(--smoke);
+  letter-spacing: 0.1em;
+  transition: color 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.section-more:hover { color: var(--gold); }
+.section-more::after { content: '→'; }
+
+/* ── ARTICLE GRID ─────────────────────────────────────── */
+.article-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--steel);
+  border: 1px solid var(--steel);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.article-card {
+  background: var(--midnight);
+  padding: 28px;
+  transition: background 0.2s;
+  cursor: pointer;
+  position: relative;
+}
+.article-card:hover { background: #111928; }
+.article-card-title {
+  font-family: var(--ff-d);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.2;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+.article-card-deck {
+  font-family: var(--ff-b);
+  font-size: 13px;
+  color: var(--smoke);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+.article-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--ff-m);
+  font-size: 10px;
+  color: var(--smoke);
+  border-top: 1px solid var(--steel);
+  padding-top: 14px;
+}
+.read-time { color: var(--pewter); }
+
+/* Lead article (spans 2 cols) */
+.article-lead {
+  grid-column: span 2;
+  padding: 36px;
+}
+.article-lead .article-card-title {
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+.article-lead .article-card-deck {
+  font-size: 14px;
+  max-width: 560px;
+}
+
+/* ── VERTICALS ────────────────────────────────────────── */
+.verticals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--steel);
+  border: 1px solid var(--steel);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 64px;
+}
+.vertical-card {
+  background: var(--midnight);
+  padding: 36px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s;
+  position: relative;
+}
+.vertical-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.2s var(--ease-out);
+}
+.vertical-card:hover { background: #111928; }
+.vertical-card:hover::after { transform: scaleX(1); }
+.vc-pe::after    { background: var(--gold); }
+.vc-macro::after { background: var(--azure); }
+.vc-real::after  { background: var(--violet); }
+.vc-em::after    { background: var(--em); }
+
+.vc-icon {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 12px;
+}
+.vc-name {
+  font-family: var(--ff-m);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--smoke);
+  line-height: 1.5;
+}
+.vc-count {
+  font-family: var(--ff-m);
+  font-size: 9px;
+  color: var(--pewter);
+  margin-top: 8px;
+}
+
+/* ── DATA STRIP ──────────────────────────────────────── */
+.data-strip {
+  background: var(--midnight);
+  border-top: 1px solid var(--steel);
+  border-bottom: 1px solid var(--steel);
+  padding: 20px 40px;
+  margin-bottom: 64px;
+}
+.data-strip-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  gap: 0;
+  align-items: stretch;
+}
+.data-item {
+  flex: 1;
+  padding: 0 24px;
+  border-right: 1px solid var(--steel);
+}
+.data-item:first-child { padding-left: 0; }
+.data-item:last-child  { border-right: none; }
+.data-label {
+  font-family: var(--ff-m);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--smoke);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.data-val {
+  font-family: var(--ff-m);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.data-sub {
+  font-family: var(--ff-m);
+  font-size: 10px;
+  color: var(--smoke);
+}
+
+/* ── RESEARCH REPORT ROW ─────────────────────────────── */
+.report-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--steel);
+  border: 1px solid var(--steel);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 64px;
+}
+.report-card {
+  background: var(--midnight);
+  padding: 32px;
+  cursor: pointer;
+  transition: background 0.2s;
+  position: relative;
+}
+.report-card:hover { background: #111928; }
+.report-card-label {
+  font-family: var(--ff-m);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--smoke);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.report-card-label::before {
+  content: '';
+  width: 16px;
+  height: 1px;
+  display: block;
+}
+.rc-pe    .report-card-label { color: var(--gold); }
+.rc-pe    .report-card-label::before { background: var(--gold); }
+.rc-macro .report-card-label { color: var(--azure); }
+.rc-macro .report-card-label::before { background: var(--azure); }
+.report-card-title {
+  font-family: var(--ff-d);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.2;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.report-card-sub {
+  font-family: var(--ff-d);
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--smoke);
+  margin-bottom: 24px;
+  line-height: 1.4;
+}
+.report-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.report-tag {
+  font-family: var(--ff-m);
+  font-size: 9px;
+  color: var(--smoke);
+  padding: 3px 8px;
+  border: 1px solid var(--steel);
+  border-radius: 2px;
+  letter-spacing: 0.08em;
+}
+.report-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--steel);
+  padding-top: 18px;
+  font-family: var(--ff-m);
+  font-size: 10px;
+  color: var(--smoke);
+}
+.report-dl {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.15s;
+}
+.report-dl:hover { color: var(--gold-hi); }
+
+/* ── NEWSLETTER CTA ──────────────────────────────────── */
+.nl-section {
+  background: var(--midnight);
+  border-top: 1px solid var(--steel);
+  border-bottom: 1px solid var(--steel);
+  padding: 80px 40px;
+  margin-bottom: 0;
+}
+.nl-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+.nl-kicker {
+  font-family: var(--ff-m);
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.nl-headline {
+  font-family: var(--ff-d);
+  font-size: clamp(36px, 4vw, 52px);
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+.nl-headline em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--mist);
+}
+.nl-sub {
+  font-family: var(--ff-b);
+  font-size: 15px;
+  color: var(--smoke);
+  line-height: 1.75;
+  margin-bottom: 40px;
+}
+.nl-form {
+  display: flex;
+  gap: 0;
+  max-width: 480px;
+  margin: 0 auto 16px;
+}
+.nl-input {
+  flex: 1;
+  background: var(--ink);
+  border: 1px solid var(--steel);
+  border-right: none;
+  padding: 14px 20px;
+  font-family: var(--ff-u);
+  font-size: 13px;
+  color: var(--cream);
+  outline: none;
+  border-radius: 2px 0 0 2px;
+  transition: border-color 0.15s;
+}
+.nl-input::placeholder { color: var(--smoke); }
+.nl-input:focus { border-color: var(--pewter); }
+.nl-submit {
+  font-family: var(--ff-u);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 14px 28px;
+  background: var(--gold);
+  color: var(--ink);
+  border: 1px solid var(--gold);
+  border-radius: 0 2px 2px 0;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.nl-submit:hover { background: var(--gold-hi); border-color: var(--gold-hi); }
+.nl-fine {
+  font-family: var(--ff-m);
+  font-size: 10px;
+  color: var(--pewter);
+  letter-spacing: 0.05em;
+}
+.nl-stats {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  margin-top: 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--steel);
+}
+.nl-stat-val {
+  font-family: var(--ff-d);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.nl-stat-label {
+  font-family: var(--ff-m);
+  font-size: 9px;
+  color: var(--smoke);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* ── FOOTER ──────────────────────────────────────────── */
+footer {
+  background: var(--ink);
+  border-top: 1px solid var(--steel);
+  padding: 48px 40px 32px;
+}
+.footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: 280px 1fr 1fr 1fr;
+  gap: 48px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--steel);
+  margin-bottom: 28px;
+}
+.footer-brand {}
+.footer-brand-tagline {
+  font-family: var(--ff-b);
+  font-size: 13px;
+  font-style: italic;
+  color: var(--smoke);
+  margin-top: 16px;
+  line-height: 1.7;
+}
+.footer-col-title {
+  font-family: var(--ff-m);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--smoke);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.footer-links li a {
+  font-size: 13px;
+  color: var(--mist);
+  transition: color 0.15s;
+}
+.footer-links li a:hover { color: var(--cream); }
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--ff-m);
+  font-size: 10px;
+  color: var(--smoke);
+  letter-spacing: 0.05em;
+}
+.footer-legal {
+  display: flex;
+  gap: 20px;
+}
+.footer-legal a { color: var(--smoke); transition: color 0.15s; }
+.footer-legal a:hover { color: var(--cream); }
+
+/* ── PULL QUOTE (inline) ─────────────────────────────── */
+.inline-pq {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+.pq-card {
+  border-left: 3px solid var(--gold);
+  padding: 4px 0 4px 32px;
+  margin: 40px 0;
+}
+.pq-text {
+  font-family: var(--ff-d);
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--white);
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+.pq-source {
+  font-family: var(--ff-m);
+  font-size: 10px;
+  color: var(--smoke);
+  letter-spacing: 0.1em;
+}
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; gap: 48px; }
+  .verticals-grid { grid-template-columns: repeat(4, 1fr); }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .article-grid { grid-template-columns: 1fr; }
+  .article-lead { grid-column: span 1; }
+  .report-row { grid-template-columns: 1fr; }
+  .verticals-grid { grid-template-columns: repeat(2, 1fr); }
+  .nl-stats { gap: 24px; }
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
+  .data-strip-inner { flex-wrap: wrap; }
+  .data-item { flex: 0 0 calc(33.33% - 16px); }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TICKER ══════════════════════════════════════════ -->
+<div class="ticker-wrap">
+  <div class="ticker-inner" id="ticker">
+    <!-- duplicated for seamless loop -->
+  </div>
+</div>
+
+<!-- ══ NAV ═════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-wordmark">
+      <div>
+        <span class="wm-the">The</span>
+        <span class="wm-name"><span class="wm-alt">Alt</span><span class="wm-gap"> </span><span class="wm-ins">Insight</span></span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#" class="nav-link active">Research</a>
+      <a href="#" class="nav-link">Macro &amp; Rates</a>
+      <a href="#" class="nav-link">PE &amp; VC</a>
+      <a href="#" class="nav-link">Real Assets</a>
+      <a href="#" class="nav-link">Emerging Markets</a>
+      <a href="#" class="nav-link">Reports</a>
+    </div>
+    <div class="nav-right">
+      <a href="#" class="nav-signin">Sign in</a>
+      <a href="#" class="nav-cta">Subscribe</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HERO ════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-kicker anim-up d1">Institutional Research · No Noise</div>
+    <h1 class="hero-headline anim-up d2">
+      Private Markets<br/>Intelligence for<br/><em>Sophisticated</em> Investors
+    </h1>
+    <p class="hero-deck anim-up d3">
+      Original analysis across private equity, private credit, infrastructure, macro, and systematic strategies. Written by practitioners. Built for allocators, PMs, and institutional traders who don't have time for noise.
+    </p>
+    <div class="hero-actions anim-up d4">
+      <a href="#subscribe" class="btn-primary">Subscribe Free</a>
+      <a href="#research" class="btn-ghost">Browse research</a>
+    </div>
+  </div>
+  <div class="hero-right anim-up d5">
+    <div class="hero-right-label">Latest Research</div>
+    <div class="hero-feature-card">
+      <span class="badge b-pe">PE &amp; VC</span>
+      <div class="feat-title">The Denominator Effect Returns: LP Rebalancing at a Crossroads</div>
+      <div class="feat-deck">As listed equities reprice, private allocations now exceed policy weight for a fresh cohort of institutional LPs — constraining new commitments precisely when GPs are pricing vintages attractively.</div>
+      <div class="feat-meta">
+        <span>Samyak D.</span>
+        <span class="feat-meta-sep">·</span>
+        <span>18 Mar 2026</span>
+        <span class="feat-meta-sep">·</span>
+        <span>8 min read</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DATA STRIP ═══════════════════════════════════════ -->
+<div class="data-strip">
+  <div class="data-strip-inner">
+    <div class="data-item">
+      <div class="data-label">Global PE AUM</div>
+      <div class="data-val">$8.2T</div>
+      <div class="data-sub">+12% YoY · Preqin est.</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Private Credit AUM</div>
+      <div class="data-val">$1.7T</div>
+      <div class="data-sub">↑ from $1.4T prior year</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Senior Secured Spread</div>
+      <div class="data-val up">L+475</div>
+      <div class="data-sub">Middle market avg · Q1 2026</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Infra Deal Volume</div>
+      <div class="data-val">$124B</div>
+      <div class="data-sub">TTM · Data center + energy</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">DPI (2020 PE Vintage)</div>
+      <div class="data-val down">0.41×</div>
+      <div class="data-sub">↓ from 0.58× prior vintage</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">10Y UST</div>
+      <div class="data-val">4.31%</div>
+      <div class="data-sub up">+6bps today</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESEARCH ═════════════════════════════════════════ -->
+<div class="section-chrome" id="research">
+  <div class="section-header">
+    <span class="section-title">Latest Research</span>
+    <div class="section-header-rule"></div>
+    <a href="#" class="section-more">All research</a>
+  </div>
+
+  <div class="article-grid">
+    <!-- Lead -->
+    <div class="article-card article-lead">
+      <span class="badge b-macro">Macro &amp; Rates</span>
+      <div class="article-card-title">SOFR Forwards Are Pricing Four Cuts. The Incoming Data Doesn't Agree — and That's a Trade.</div>
+      <div class="article-card-deck">A persistent divergence between market-implied easing and the latest PCE and CPI prints is setting up a tactical opportunity in front-end UST volatility. We map the position, the sizing, and the risk that breaks it.</div>
+      <div class="article-card-meta">
+        <span>Samyak D. · 17 Mar 2026</span>
+        <span class="read-time">6 min read</span>
+      </div>
+    </div>
+    <!-- Secondary 1 -->
+    <div class="article-card">
+      <span class="badge b-em">Emerging Markets</span>
+      <div class="article-card-title">Geopolitical Risk Premium in Sovereign CDS: A GPR-Driven Relative Value Framework</div>
+      <div class="article-card-deck">Using the Caldara-Iacoviello GPR index to construct Long Israel / Short Saudi Arabia 5Y CDS around the Oct '23 conflict — and what the signal says now.</div>
+      <div class="article-card-meta">
+        <span>16 Mar 2026</span>
+        <span class="read-time">10 min</span>
+      </div>
+    </div>
+    <!-- Secondary 2 -->
+    <div class="article-card">
+      <span class="badge b-pe">PE &amp; VC</span>
+      <div class="article-card-title">The Denominator Effect Returns: LP Rebalancing and the Vintage Opportunity It Creates</div>
+      <div class="article-card-deck">As listed equities reprice, private allocations breach policy weight for a fresh cohort of LPs — constraining commitments exactly when GPs are pricing attractively.</div>
+      <div class="article-card-meta">
+        <span>18 Mar 2026</span>
+        <span class="read-time">8 min</span>
+      </div>
+    </div>
+    <!-- Secondary 3 -->
+    <div class="article-card">
+      <span class="badge b-real">Real Assets</span>
+      <div class="article-card-title">Data Center Debt: When Real Assets Infrastructure Meets Hyperscaler Counterparty Risk</div>
+      <div class="article-card-deck">Structural demand for AI compute is real. So is the concentration risk from three anchor tenants representing 70%+ of contracted capacity in most deals.</div>
+      <div class="article-card-meta">
+        <span>13 Mar 2026</span>
+        <span class="read-time">9 min</span>
+      </div>
+    </div>
+    <!-- Secondary 4 -->
+    <div class="article-card">
+      <span class="badge b-em">Emerging Markets</span>
+      <div class="article-card-title">EM Carry in a Higher-for-Longer World: BRL, MXN, and the Limits of Duration</div>
+      <div class="article-card-deck">Revisiting the Long BRL / Short ZAR thesis as AI infrastructure commodity demand shifts the EM commodity-exporter calculus. A DV01-neutral framework with NDF hedges.</div>
+      <div class="article-card-meta">
+        <span>12 Mar 2026</span>
+        <span class="read-time">11 min</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PULL QUOTE ════════════════════════════════════════ -->
+<div class="inline-pq">
+  <div class="pq-card">
+    <div class="pq-text">"The vintage year that feels most uncomfortable at deployment is almost always the one that performs. 2025 is that vintage for private credit."</div>
+    <div class="pq-source">— The Alt Insight · Private Credit Outlook, Q1 2026</div>
+  </div>
+</div>
+
+<!-- ══ REPORTS ══════════════════════════════════════════ -->
+<div class="section-chrome">
+  <div class="section-header">
+    <span class="section-title">Research Reports</span>
+    <div class="section-header-rule"></div>
+    <a href="#" class="section-more">All reports</a>
+  </div>
+  <div class="report-row">
+    <div class="report-card rc-pe">
+      <div class="report-card-label">Institutional Research Report · PE &amp; VC</div>
+      <div class="report-card-title">Private Credit in the Post-Rate-Peak Era: Spread Compression, Covenant Drift, and the Case for Senior Secured</div>
+      <div class="report-card-sub">A vintage analysis across direct lending, mezzanine, and CLO tranches, 2022–2026</div>
+      <div class="report-tags">
+        <span class="report-tag">Direct Lending</span>
+        <span class="report-tag">Covenant Quality</span>
+        <span class="report-tag">CLO Tranches</span>
+        <span class="report-tag">LP Strategy</span>
+      </div>
+      <div class="report-foot">
+        <span>34 pages · March 2026</span>
+        <span class="report-dl">Download PDF ↓</span>
+      </div>
+    </div>
+    <div class="report-card" style="border-left:1px solid var(--steel);">
+      <div class="report-card-label" style="color:var(--em);"><span style="background:var(--em);display:inline-block;width:16px;height:1px;margin-right:10px;vertical-align:middle;"></span>Institutional Research Report · Emerging Markets</div>
+      <div class="report-card-title">Geopolitical Risk Premium in Sovereign Credit: A GPR-Driven Relative Value Framework Across EM</div>
+      <div class="report-card-sub">Long/short sovereign CDS strategies triggered by the Caldara-Iacoviello GPR index — Mexico, Brazil, South Africa, Indonesia, Colombia, Chile</div>
+      <div class="report-tags">
+        <span class="report-tag">Sovereign CDS</span>
+        <span class="report-tag">GPR Index</span>
+        <span class="report-tag">EM Fixed Income</span>
+        <span class="report-tag">NDF Hedging</span>
+      </div>
+      <div class="report-foot">
+        <span>28 pages · March 2026</span>
+        <span class="report-dl" style="color:var(--em);">Download PDF ↓</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VERTICALS ════════════════════════════════════════ -->
+<div class="section-chrome">
+  <div class="section-header">
+    <span class="section-title">Coverage Verticals</span>
+    <div class="section-header-rule"></div>
+  </div>
+  <div class="verticals-grid">
+    <div class="vertical-card vc-macro">
+      <svg class="vc-icon" viewBox="0 0 28 28" fill="none">
+        <path d="M4 20 Q8 8 14 14 Q18 18 24 6" stroke="var(--azure)" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <circle cx="14" cy="14" r="2" fill="var(--azure)"/>
+        <line x1="4" y1="24" x2="24" y2="24" stroke="var(--azure)" stroke-width="0.5" opacity="0.4"/>
+      </svg>
+      <div class="vc-name">Macro &amp;<br/>Rates</div>
+      <div class="vc-count">18 articles</div>
+    </div>
+    <div class="vertical-card vc-pe">
+      <svg class="vc-icon" viewBox="0 0 28 28" fill="none">
+        <rect x="4" y="9" width="5" height="15" rx="1" fill="none" stroke="var(--gold)" stroke-width="1"/>
+        <rect x="11.5" y="13" width="5" height="11" rx="1" fill="none" stroke="var(--gold)" stroke-width="1"/>
+        <rect x="19" y="5" width="5" height="19" rx="1" fill="none" stroke="var(--gold)" stroke-width="1"/>
+      </svg>
+      <div class="vc-name">PE &amp;<br/>VC</div>
+      <div class="vc-count">24 articles</div>
+    </div>
+    <div class="vertical-card vc-real">
+      <svg class="vc-icon" viewBox="0 0 28 28" fill="none">
+        <rect x="10" y="7" width="8" height="15" rx="1" stroke="var(--violet)" stroke-width="1" fill="none"/>
+        <line x1="5" y1="22" x2="23" y2="22" stroke="var(--violet)" stroke-width="1"/>
+        <line x1="14" y1="7" x2="14" y2="3" stroke="var(--violet)" stroke-width="1"/>
+        <line x1="10" y1="13" x2="18" y2="13" stroke="var(--violet)" stroke-width="0.75"/>
+        <line x1="5" y1="14" x2="9" y2="14" stroke="var(--violet)" stroke-width="0.5" stroke-dasharray="1.5 1.5" opacity="0.5"/>
+        <line x1="19" y1="14" x2="23" y2="14" stroke="var(--violet)" stroke-width="0.5" stroke-dasharray="1.5 1.5" opacity="0.5"/>
+      </svg>
+      <div class="vc-name">Real<br/>Assets</div>
+      <div class="vc-count">16 articles</div>
+    </div>
+    <div class="vertical-card vc-em">
+      <svg class="vc-icon" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="9" stroke="var(--em)" stroke-width="1" fill="none"/>
+        <ellipse cx="14" cy="14" rx="4.5" ry="9" stroke="var(--em)" stroke-width="0.75" fill="none"/>
+        <line x1="5" y1="14" x2="23" y2="14" stroke="var(--em)" stroke-width="0.75"/>
+        <line x1="6.5" y1="9" x2="21.5" y2="9" stroke="var(--em)" stroke-width="0.5" opacity="0.4"/>
+        <line x1="6.5" y1="19" x2="21.5" y2="19" stroke="var(--em)" stroke-width="0.5" opacity="0.4"/>
+      </svg>
+      <div class="vc-name">Emerging<br/>Markets</div>
+      <div class="vc-count">14 articles</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NEWSLETTER ═══════════════════════════════════════ -->
+<div class="nl-section" id="subscribe">
+  <div class="nl-inner">
+    <div class="nl-kicker">Weekly Research Digest</div>
+    <h2 class="nl-headline">Research that moves<br/><em>the way you think</em></h2>
+    <p class="nl-sub">Every week: one lead analysis, two data-driven takes, and one piece of research that challenges consensus. For allocators, PMs, and institutional traders.</p>
+    <div class="nl-form">
+      <input type="email" class="nl-input" placeholder="your@institution.com"/>
+      <button class="nl-submit">Subscribe</button>
+    </div>
+    <div class="nl-fine">No spam. No aggregation. Unsubscribe any time.</div>
+    <div class="nl-stats">
+      <div>
+        <div class="nl-stat-val">4,200+</div>
+        <div class="nl-stat-label">Subscribers</div>
+      </div>
+      <div>
+        <div class="nl-stat-val">68%</div>
+        <div class="nl-stat-label">Open Rate</div>
+      </div>
+      <div>
+        <div class="nl-stat-val">Weekly</div>
+        <div class="nl-stat-label">Cadence</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ═══════════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div>
+          <span style="font-family:var(--ff-d);font-size:10px;font-weight:300;letter-spacing:0.35em;text-transform:uppercase;color:var(--smoke);display:block;margin-bottom:2px;">The</span>
+          <span style="font-family:var(--ff-d);font-size:24px;line-height:1;letter-spacing:-0.01em;"><span style="font-weight:700;color:var(--gold);">Alt</span><span style="font-weight:300;color:var(--white);"> Insight</span></span>
+        </div>
+        <div class="footer-brand-tagline">Institutional research for practitioners who need clarity, not commentary.</div>
+      </div>
+      <div>
+        <div class="footer-col-title">Research</div>
+        <ul class="footer-links">
+          <li><a href="#">Macro &amp; Rates</a></li>
+          <li><a href="#">PE &amp; VC</a></li>
+          <li><a href="#">Real Assets</a></li>
+          <li><a href="#">Emerging Markets</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Publication</div>
+        <ul class="footer-links">
+          <li><a href="#">About The Alt Insight</a></li>
+          <li><a href="#">Research Reports</a></li>
+          <li><a href="#">Newsletter Archive</a></li>
+          <li><a href="#">Data &amp; Methodology</a></li>
+          <li><a href="#">Contribute</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Account</div>
+        <ul class="footer-links">
+          <li><a href="#">Subscribe</a></li>
+          <li><a href="#">Sign In</a></li>
+          <li><a href="#">Institutional Access</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 The Alt Insight. All rights reserved.</span>
+      <div class="footer-legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Disclosures</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── TICKER BUILD ─────────────────────────────────────── */
+const tData = [
+  { n:'S&P 500',   v:'5,862.40', c:'+0.68%',  cls:'up'   },
+  { n:'10Y UST',   v:'4.31%',    c:'+6bps',   cls:'up'   },
+  { n:'DXY',       v:'104.62',   c:'+0.41%',  cls:'up'   },
+  { n:'SOFR',      v:'5.305%',   c:'unch',    cls:'unch'  },
+  { n:'WTI',       v:'77.84',    c:'–1.22%',  cls:'down'  },
+  { n:'VIX',       v:'18.30',    c:'–0.9',    cls:'down'  },
+  { n:'MOVE',      v:'94.1',     c:'+2.3',    cls:'up'   },
+  { n:'HY OAS',    v:'+312bps',  c:'+8',      cls:'up'   },
+  { n:'SOFR OIS',  v:'5.24%',    c:'–1bp',    cls:'down'  },
+  { n:'EUR/USD',   v:'1.0842',   c:'–0.29%',  cls:'down'  },
+  { n:'Gold',      v:'2,184',    c:'+0.53%',  cls:'up'   },
+  { n:'CLO AAA',   v:'L+140',    c:'unch',    cls:'unch'  },
+  { n:'IG OAS',    v:'+92bps',   c:'+2',      cls:'up'   },
+  { n:'Nikkei',    v:'39,640',   c:'+1.14%',  cls:'up'   },
+];
+function buildTicker() {
+  const wrap = document.getElementById('ticker');
+  let html = '';
+  const items = [...tData, ...tData];
+  items.forEach(d => {
+    html += `<div class="ticker-item">
+      <span class="ticker-name">${d.n}</span>
+      <span class="ticker-val">${d.v}</span>
+      <span class="ticker-change ${d.cls}">${d.c}</span>
+    </div>`;
+  });
+  wrap.innerHTML = html;
+}
+buildTicker();
+
+/* ── INTERSECTION OBSERVER for scroll animations ─────── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.animationPlayState = 'running';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.anim-up, .anim-in').forEach(el => {
+  el.style.animationPlayState = 'paused';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
